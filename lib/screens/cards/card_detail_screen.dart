@@ -11,6 +11,13 @@ import '../../widgets/credit_card_widget.dart';
 import '../purchases/purchase_form_screen.dart';
 import 'card_form_screen.dart';
 
+enum PurchaseSortOption {
+  date,
+  description,
+  value,
+  dependent,
+}
+
 class CardDetailScreen extends StatefulWidget {
   final CreditCardModel card;
   const CardDetailScreen({super.key, required this.card});
@@ -21,6 +28,7 @@ class CardDetailScreen extends StatefulWidget {
 
 class _CardDetailScreenState extends State<CardDetailScreen> {
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  PurchaseSortOption _sortOption = PurchaseSortOption.date;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +38,24 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       card.id, _selectedMonth.year, _selectedMonth.month);
     final total = provider.getTotalForCardAndMonth(
       card.id, _selectedMonth.year, _selectedMonth.month);
+
+    purchases.sort((a, b) {
+      if (_sortOption == PurchaseSortOption.description) {
+        return a.description.toLowerCase().compareTo(b.description.toLowerCase());
+      } else if (_sortOption == PurchaseSortOption.value) {
+        final valA = a.installmentForMonth(_selectedMonth.year, _selectedMonth.month);
+        final valB = b.installmentForMonth(_selectedMonth.year, _selectedMonth.month);
+        return valB.compareTo(valA);
+      } else if (_sortOption == PurchaseSortOption.dependent) {
+        if (a.dependentId == null && b.dependentId != null) return -1;
+        if (a.dependentId != null && b.dependentId == null) return 1;
+        final depA = provider.getDependentById(a.dependentId)?.name.toLowerCase() ?? '';
+        final depB = provider.getDependentById(b.dependentId)?.name.toLowerCase() ?? '';
+        return depA.compareTo(depB);
+      } else {
+        return b.purchaseDate.compareTo(a.purchaseDate);
+      }
+    });
 
     final closingDay = card.getClosingDay(_selectedMonth.year, _selectedMonth.month);
 
@@ -107,7 +133,32 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
           ),
 
           // Purchases list
-          SectionHeader(title: 'COMPRAS'),
+          SectionHeader(
+            title: 'COMPRAS',
+            trailing: PopupMenuButton<PurchaseSortOption>(
+              icon: const Icon(Icons.sort, color: AppTheme.textSecondary, size: 20),
+              initialValue: _sortOption,
+              onSelected: (option) => setState(() => _sortOption = option),
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: PurchaseSortOption.dependent,
+                  child: Text('Agrupar por titular'),
+                ),
+                PopupMenuItem(
+                  value: PurchaseSortOption.date,
+                  child: Text('Ordenar por data'),
+                ),
+                PopupMenuItem(
+                  value: PurchaseSortOption.description,
+                  child: Text('Ordenar por descrição'),
+                ),
+                PopupMenuItem(
+                  value: PurchaseSortOption.value,
+                  child: Text('Ordenar por valor'),
+                ),
+              ],
+            ),
+          ),
           if (purchases.isEmpty)
             EmptyState(
               emoji: '🛍️',

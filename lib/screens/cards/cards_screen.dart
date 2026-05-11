@@ -77,7 +77,7 @@ class _CardsScreenState extends State<CardsScreen> {
                         ],
                       ),
                     ),
-                    Text('${cards.length} cartão${cards.length != 1 ? 'ões' : ''}',
+                    Text('${cards.length} cart${cards.length != 1 ? 'ões' : 'ão'}',
                       style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),

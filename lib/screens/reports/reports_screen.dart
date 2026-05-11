@@ -133,7 +133,7 @@ class _PersonReport extends StatelessWidget {
                         children: [
                           Text(person.name,
                             style: Theme.of(context).textTheme.titleMedium),
-                          Text('${byCard.length} cartão${byCard.length != 1 ? 'ões' : ''}',
+                          Text('${byCard.length} cart${byCard.length != 1 ? 'ões' : 'ão'}',
                             style: Theme.of(context).textTheme.bodyMedium),
                         ],
                       ),
